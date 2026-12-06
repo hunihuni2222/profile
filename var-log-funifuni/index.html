@@ -24,10 +24,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 </head>
 <body>
 <style>
-#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
-#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden}
+#wrap{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
+#stage{position:absolute;left:50%;top:calc(50% - 22px);width:1280px;height:720px;overflow:hidden;transform-origin:center;translate:-50% -50%}
+#rot{display:none;position:fixed;left:0;right:0;top:calc(50% + 160px);text-align:center;font:400 15px "DotGothic16",monospace;color:var(--sub)}
+@media (orientation:portrait) and (max-width:700px){#rot{display:block}#hint{display:none}}
 #stage.shake{animation:shake .38s}
-@keyframes shake{0%,100%{translate:0 0}15%{translate:-14px 8px}30%{translate:12px -10px}45%{translate:-9px -6px}60%{translate:8px 9px}80%{translate:-4px 3px}}
+@keyframes shake{0%,100%{translate:-50% -50%}15%{translate:calc(-50% - 14px) calc(-50% + 8px)}30%{translate:calc(-50% + 12px) calc(-50% - 10px)}45%{translate:calc(-50% - 9px) calc(-50% - 6px)}60%{translate:calc(-50% + 8px) calc(-50% + 9px)}80%{translate:calc(-50% - 4px) calc(-50% + 3px)}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
 #flash.go{animation:flash .28s}
 @keyframes flash{0%{opacity:.55}100%{opacity:0}}
@@ -253,6 +255,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 </style>
 <div id="bar"></div>
 <div id="hint">クリック / → で次へ</div>
+<div id="rot">横向きにすると大きく見られます<br>タップ・スワイプで次へ</div>
 <div id="ui"><button id="auto" aria-pressed="false">▶ 自動再生</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 7</span><button id="next" aria-label="次へ">›</button></div>
 
 <script>
