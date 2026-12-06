@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/var/log/ふにふに</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<style>
+/* VOICE: ゆるい本人が、異常にテンションの高いスライドで紹介される落差。見てて楽しい
+   IDEA: /var/log。自己紹介が「ログ」として出力され、要所でドン！と叩きつけられる
+   PICTURE: 毎枚、主役の言葉が画面いっぱいに着弾＋画面揺れ＋破片が飛ぶ
+   COLOUR and TYPE: 夜の黒紫 × アイコンの紫 × 警告の黄。Dela Gothic One / DotGothic16 / M PLUS Rounded
+   LAYOUT: 1280×720の16:9ステージを画面に合わせて拡縮。クリック・矢印・スワイプ・自動再生 */
+:root{color-scheme:dark;--bg:#14101c;--bg2:#1e1729;--ink:#f4f0fa;--sub:#a99cbd;--pu:#9a63e0;--pu2:#c9a4ff;--ye:#ffe14a;--re:#ff5a6e;--gr:#6ee7a8;--ch:#5a3424;--fu:#c98a47}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+.d{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400}
+.m{font-family:"DotGothic16",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a{opacity:1!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden}
+#stage.shake{animation:shake .38s}
+@keyframes shake{0%,100%{translate:0 0}15%{translate:-14px 8px}30%{translate:12px -10px}45%{translate:-9px -6px}60%{translate:8px 9px}80%{translate:-4px 3px}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+#flash.go{animation:flash .28s}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(154,99,224,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(154,99,224,.07) 1px,transparent 1px);background-size:40px 40px}
+.s{position:absolute;inset:0;display:none;padding:56px 80px}
+.s.on{display:block}
+.a{opacity:0}
+.on .a{animation:var(--an,slam) var(--du,.55s) cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes slam{0%{opacity:0;transform:scale(2.8) rotate(var(--r,-5deg));filter:blur(8px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:rotate(var(--rr,0deg))}}
+@keyframes pop{0%{opacity:0;transform:scale(0) rotate(-20deg)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:rotate(var(--rr,0deg))}}
+@keyframes rise{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:none}}
+@keyframes drop{0%{opacity:0;transform:translateY(-760px) rotate(-30deg)}60%{opacity:1;transform:translateY(20px) rotate(4deg)}80%{transform:translateY(-14px)}100%{opacity:1;transform:rotate(var(--rr,0deg))}}
+@keyframes slide{0%{opacity:0;transform:translateX(-120px) skewX(-12deg)}100%{opacity:1;transform:none}}
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tag{display:inline-block;font-size:22px;padding:4px 14px;border-radius:6px;background:var(--pu);color:#fff}
+.sub{color:var(--sub);font-size:26px;font-weight:700}
+</style>
+
+<div id="wrap"><div id="stage">
+<div class="grid"></div>
+
+<!-- 1 起動ログ → タイトル -->
+<style>
+#boot{position:absolute;left:80px;top:56px;font-size:21px;line-height:1.55;color:var(--sub);white-space:pre}
+#boot b{font-weight:400;color:var(--gr)}#boot u{text-decoration:none;color:var(--ye)}
+.t1{font-size:56px;color:var(--pu2);letter-spacing:.02em}
+.t2{font-size:190px;line-height:1;margin-top:8px;color:var(--ink);text-shadow:8px 8px 0 var(--pu)}
+.t3{margin-top:26px}
+</style>
+<section class="s" data-t="7">
+  <div id="boot" class="m"></div>
+  <div class="ctr">
+    <div class="a d t1" style="--d:2.3s">/var/log/</div>
+    <div class="a d t2" style="--d:2.6s" data-hit="2.75">ふにふに</div>
+    <div class="a t3 sub" style="--d:3.3s;--an:rise">の 自己紹介を 出力します</div>
+  </div>
+</section>
+
+<!-- 2 プロフィール -->
+<style>
+.bn{position:absolute;left:0;right:0;top:0;height:330px;background:url(img/banner.webp) center 40%/cover;border-bottom:6px solid var(--pu)}
+@keyframes bnin{0%{opacity:0;transform:translateY(-100%)}70%{opacity:1;transform:translateY(12px)}100%{opacity:1;transform:none}}
+.av{position:absolute;left:80px;top:200px;width:250px;height:250px;border-radius:50%;border:8px solid var(--pu);background:var(--bg2) center/cover;box-shadow:0 0 0 8px var(--bg),0 0 0 12px var(--ye);z-index:2}
+.nmb{position:absolute;left:380px;top:352px}
+.nm{font-size:76px;line-height:1.05}
+.hd{font-size:28px;color:var(--pu2);margin-top:8px}
+.kv{position:absolute;left:80px;right:80px;top:530px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.kv div{display:flex;flex-direction:column;gap:10px;font-size:30px;font-weight:800;background:var(--bg2);border:3px solid #3a2f4b;border-radius:18px;padding:18px 22px}
+.kv span{font:400 19px "DotGothic16",monospace;color:var(--bg);background:var(--ye);padding:2px 12px;border-radius:4px;align-self:flex-start}
+</style>
+<section class="s" data-t="6.5">
+  <div class="a bn" style="--an:bnin;--du:.7s"></div>
+  <div class="a av" id="av1" style="--an:pop;--du:.7s;--d:.5s" data-hit="1"></div>
+  <div class="nmb">
+    <div class="a d nm" style="--d:.9s;--an:slide">ふにふに</div>
+    <div class="a m hd" style="--d:1.1s;--an:slide">@huni_huni2222</div>
+  </div>
+  <div class="kv">
+    <div class="a" style="--d:1.5s;--an:rise"><span>LOCATION</span>ポンコツの森</div>
+    <div class="a" style="--d:1.75s;--an:rise"><span>JOB</span>簡単な文字入力作業</div>
+    <div class="a" style="--d:2s;--an:rise"><span>OUTPUT</span>日々の異常（ポスト）</div>
+  </div>
+</section>
+
+<!-- 3 ほとんど眠ってる -->
+<style>
+.zz{position:absolute;font-size:70px;color:var(--pu2);opacity:0}
+.on .zz{animation:zz 3s ease-in infinite;animation-delay:var(--d)}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(60px,-260px) scale(1.4) rotate(15deg)}}
+.slp{font-size:210px;line-height:1;color:var(--ink);text-shadow:8px 8px 0 var(--pu)}
+.gauge{width:760px;margin-top:40px;text-align:left}
+.gauge .lb{display:flex;justify-content:space-between;font:400 24px "DotGothic16",monospace;color:var(--sub);margin-bottom:10px}
+.gauge .bar{height:42px;border:4px solid var(--ink);border-radius:8px;padding:4px}
+.gauge i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pu) 0 26px,var(--pu2) 26px 30px);border-radius:3px}
+.on .gauge i{animation:fill 1.6s cubic-bezier(.3,.8,.3,1) 1.4s forwards}
+@keyframes fill{to{width:97%}}
+</style>
+<section class="s" data-t="6">
+  <div class="ctr">
+    <div class="a sub" style="--an:rise;font-size:40px">基本、</div>
+    <div class="a d slp" style="--d:.4s" data-hit=".55">寝てます</div>
+    <div class="a gauge" style="--d:1.1s;--an:rise">
+      <div class="lb"><span>睡眠ゲージ</span><span style="color:var(--ye)">ほぼ満タン</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="a sub" style="--an:rise;--d:3s;margin-top:22px">起きてる時間のほうがレア</div>
+  </div>
+  <span class="zz d" style="left:960px;top:330px;--d:.8s">Z</span>
+  <span class="zz d" style="left:1010px;top:300px;--d:1.8s;font-size:50px">z</span>
+  <span class="zz d" style="left:930px;top:360px;--d:2.6s;font-size:40px">z</span>
+</section>
+
+<!-- 4 性格ログ → 考えすぎで溢れる -->
+<style>
+.lg{font-size:52px;line-height:1.1;display:flex;align-items:center;gap:26px;margin-bottom:26px}
+.lg .lv{font:400 30px "DotGothic16",monospace;padding:6px 16px;border-radius:6px;color:var(--bg);flex:none;width:150px;text-align:center}
+.wa{background:var(--ye)}.in{background:var(--gr)}.er{background:var(--re)}
+.th{font-size:40px;color:var(--ink)}
+.bub{position:absolute;padding:12px 22px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:28px;font-weight:800;white-space:nowrap;z-index:3}
+.bub::after{content:"";position:absolute;left:24px;bottom:-12px;border:12px solid transparent;border-top-color:var(--ink);border-bottom:0}
+</style>
+<style>
+.rp{position:absolute;right:50px;top:150px;width:600px;height:450px;border-radius:24px;overflow:hidden;border:6px solid var(--ink);box-shadow:12px 12px 0 var(--pu)}
+.rp img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 100%}
+.on .rp img{animation:beat .5s ease-in-out 1.2s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.05) rotate(-1deg)}50%{transform:scale(1)}70%{transform:scale(1.03) rotate(1deg)}}
+.yo{position:absolute;font-size:64px;color:var(--ye);text-shadow:5px 5px 0 var(--bg),-2px -2px 0 var(--bg);z-index:3}
+.eq{position:absolute;left:80px;bottom:70px;display:flex;align-items:flex-end;gap:8px;height:90px}
+.eq i{width:22px;height:20%;background:var(--pu2);border-radius:4px}
+.on .eq i{animation:eq .5s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.13s)}
+@keyframes eq{to{height:100%;background:var(--ye)}}
+</style>
+<section class="s" data-t="7">
+  <div class="a m sub" style="--an:rise;margin:6px 0 60px;font-size:24px">$ tail -f /var/log/ふにふに/personality.log</div>
+  <div class="a lg" style="--d:.5s" data-hit=".65"><span class="lv wa">WARN</span><span class="d">凄く<br>面倒くさい</span></div>
+  <div class="a lg" style="--d:1.5s" data-hit="1.65"><span class="lv in">INFO</span><span class="d">好奇心が<br>強い</span></div>
+  <div class="a rp" style="--an:pop;--du:.7s;--d:.9s;--rr:2deg" data-hit="1.1"><img src="img/rapper.webp" alt="サングラスでマイクを握るふにふに"></div>
+  <div class="a d yo" style="--an:pop;--d:1.9s;left:560px;top:110px;--rr:-12deg">YO!</div>
+  <div class="a d yo" style="--an:pop;--d:2.4s;left:1030px;top:570px;--rr:10deg;font-size:48px">めんどい</div>
+  <div class="a eq" style="--an:rise;--d:2s"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i></div>
+</section>
+
+<section class="s" data-t="7">
+  <div class="a m sub" style="--an:rise;margin:6px 0 60px;font-size:24px">$ tail -f /var/log/ふにふに/personality.log</div>
+  <div class="a lg" style="--d:.3s" data-hit=".45"><span class="lv wa">WARN</span><span class="d">心配性</span></div>
+  <div class="a lg" style="--d:1.1s;--r:8deg" data-hit="1.25" data-big="1"><span class="lv er">ERROR</span><span class="d" style="color:var(--re);font-size:72px">考えすぎ</span></div>
+  <div id="bubs"></div>
+</section>
+
+<!-- 5 好きなこと -->
+<style>
+.lk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;position:absolute;left:80px;right:80px;top:210px}
+.lk>div{background:var(--bg2);border:4px solid var(--pu);border-radius:28px;height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.lk svg{width:150px;height:150px}
+.lk .w{font-size:58px;line-height:1.1}
+.lk .w.sm{font-size:42px}
+.lk p{margin:0;font-size:24px;color:var(--sub);font-weight:800}
+.hd2{font-size:64px;text-align:center;margin-top:10px}
+</style>
+<section class="s" data-t="7">
+  <div class="a d hd2" style="--an:rise">すきなこと</div>
+  <div class="lk">
+    <div class="a" style="--d:.4s;--rr:-2deg" data-hit=".55">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#c9a4ff" stroke-width="5" stroke-linecap="round"><path d="M20 80 C 30 60, 45 70, 50 50 S 70 30, 80 20" stroke-dasharray="2 10"/><ellipse cx="30" cy="40" rx="9" ry="13" fill="#9a63e0" stroke="none" transform="rotate(-15 30 40)"/><ellipse cx="62" cy="70" rx="9" ry="13" fill="#9a63e0" stroke="none" transform="rotate(20 62 70)"/></svg>
+      <div class="d w">散歩</div><p>てくてく</p>
+    </div>
+    <div class="a" style="--d:1.1s;--rr:1.5deg" data-hit="1.25">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#c9a4ff" stroke-width="5" stroke-linejoin="round"><rect x="12" y="18" width="76" height="56" rx="8"/><path d="M12 32h76"/><circle cx="21" cy="25" r="2" fill="#ffe14a" stroke="none"/><circle cx="29" cy="25" r="2" fill="#ffe14a" stroke="none"/><path d="M52 46 l0 28 l7 -7 l6 12 l6 -3 l-6 -12 l10 0 z" fill="#ffe14a" stroke="#14101c" stroke-width="3"/></svg>
+      <div class="d w sm">インターネット</div><p>無限に見ていられる</p>
+    </div>
+    <div class="a" style="--d:1.8s;--rr:-1deg" data-hit="1.95">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#c9a4ff" stroke-width="5" stroke-linejoin="round"><path d="M50 28 C 38 20, 22 20, 12 24 V 80 C 22 76, 38 76, 50 84 Z" fill="#9a63e0"/><path d="M50 28 C 62 20, 78 20, 88 24 V 80 C 78 76, 62 76, 50 84 Z"/><path d="M60 40h18M60 52h18M60 64h12" stroke-width="4"/></svg>
+      <div class="d w">読書</div><p>ページをめくる</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 食べもの -->
+<style>
+.fd{position:absolute;left:0;right:0;top:200px;display:flex;justify-content:center;align-items:flex-end;gap:120px}
+.fd>div{display:flex;flex-direction:column;align-items:center;gap:18px}
+.fd .n{font-size:84px}
+.amp{font-size:70px;color:var(--ye);align-self:center;margin-bottom:60px}
+</style>
+<section class="s" data-t="6">
+  <div class="a d hd2" style="--an:rise">好きな食べもの</div>
+  <div class="fd">
+    <div class="a" style="--an:drop;--du:.9s;--d:.3s;--rr:-6deg" data-hit=".85">
+      <svg width="250" height="200" viewBox="0 0 250 200"><rect x="10" y="20" width="230" height="160" rx="14" fill="#3e2219"/><g fill="#6b3b28" stroke="#2a150f" stroke-width="4">
+        <rect x="22" y="32" width="64" height="62" rx="8"/><rect x="93" y="32" width="64" height="62" rx="8"/><rect x="164" y="32" width="64" height="62" rx="8"/>
+        <rect x="22" y="106" width="64" height="62" rx="8"/><rect x="93" y="106" width="64" height="62" rx="8"/></g>
+        <path d="M164 106 h64 v62 l-20 -14 -12 18 -14 -16 -18 12z" fill="#6b3b28" stroke="#2a150f" stroke-width="4"/></svg>
+      <div class="d n">チョコ</div>
+    </div>
+    <div class="a d amp" style="--an:pop;--d:1.2s">と</div>
+    <div class="a" style="--an:drop;--du:.9s;--d:1.5s;--rr:5deg" data-hit="2.05">
+      <svg width="290" height="200" viewBox="0 0 290 200"><g transform="rotate(-8 145 100)"><rect x="10" y="60" width="270" height="82" rx="41" fill="#b07436"/><rect x="10" y="60" width="270" height="82" rx="41" fill="url(#fg)"/>
+        <path d="M40 72 q16 -6 30 0 M100 76 q20 -8 40 0 M170 72 q18 -6 34 0 M60 128 q20 6 40 0 M150 130 q22 6 44 0" stroke="#7a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a964"/><stop offset=".5" stop-color="#c98a47" stop-opacity=".4"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs></svg>
+      <div class="d n">麩菓子</div>
+    </div>
+  </div>
+  <div class="a sub" style="--an:rise;--d:2.6s;position:absolute;left:0;right:0;bottom:60px;text-align:center">甘いものは正義</div>
+</section>
+
+<!-- 7 おわり -->
+<style>
+.kn{position:absolute;left:40px;bottom:0;width:560px;height:560px;background:url(img/knife.webp) center/cover;border-radius:28px 28px 0 0;border:6px solid var(--ink);border-bottom:0}
+@keyframes stab{0%{opacity:0;transform:translate(-160px,120px) scale(.7) rotate(-8deg)}60%{opacity:1;transform:translate(14px,-10px) scale(1.04)}100%{opacity:1;transform:none}}
+.ed{position:absolute;left:640px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.warn{font:400 22px "DotGothic16",monospace;color:var(--bg);background:var(--ye);padding:8px 18px;border-radius:8px}
+.fo{font-size:120px;line-height:1.05;margin:26px 0 30px;color:var(--ink);text-shadow:8px 8px 0 var(--pu)}
+.row{display:flex;align-items:center;gap:22px}
+.av2{width:96px;height:96px;border-radius:50%;border:5px solid var(--pu);background:var(--bg2) center/cover}
+.btn{display:inline-flex;align-items:center;gap:12px;font-size:34px;font-weight:800;background:var(--pu);color:#fff;text-decoration:none;padding:16px 36px;border-radius:999px;border:4px solid var(--ink)}
+.btn:hover{background:var(--pu2);color:var(--bg)}
+.btn:focus-visible{outline:4px solid var(--ye);outline-offset:4px}
+</style>
+<section class="s" data-t="9">
+  <div class="a kn" style="--an:stab;--du:.6s;--d:.9s" data-hit="1.3" role="img" aria-label="包丁をこちらに向けるふにふに"></div>
+  <div class="ed">
+    <div class="a warn" style="--an:rise">※ 難しい話はわかんないので<br>しないでください</div>
+    <div class="a d fo" style="--d:1.6s;--r:6deg" data-hit="1.8" data-big="1">フォロー<br>してね</div>
+    <div class="a row" style="--d:2.4s;--an:pop">
+      <div class="av2" id="av2"></div>
+      <a class="btn" href="https://x.com/huni_huni2222" target="_blank" rel="noopener">𝕏 @huni_huni2222</a>
+    </div>
+  </div>
+</section>
+
+<div id="flash"></div>
+<canvas id="fx" width="1280" height="720"></canvas>
+</div></div>
+
+<style>
+#ui{position:fixed;right:14px;bottom:12px;display:flex;align-items:center;gap:8px;z-index:9;font:400 15px "DotGothic16",monospace;color:var(--sub)}
+#ui button{height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:2px solid #3a2f4b;background:#1e1729;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+#ui button:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+#ui button[aria-pressed=true]{background:var(--pu);border-color:var(--pu)}
+#bar{position:fixed;left:0;bottom:0;height:5px;width:0;background:var(--ye);transition:width .4s;z-index:9}
+#hint{position:fixed;left:16px;bottom:16px;font:400 15px "DotGothic16",monospace;color:var(--sub);z-index:9}
+</style>
+<div id="bar"></div>
+<div id="hint">クリック / → で次へ</div>
+<div id="ui"><button id="auto" aria-pressed="false">▶ 自動再生</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 7</span><button id="next" aria-label="次へ">›</button></div>
+
+<script>
+{
+const AVATAR = "img/avatar.webp";
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.s')];
+const N = slides.length;
+const fx = document.getElementById('fx'), ctx = fx.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = 0, timers = [], parts = [], auto = false, scale = 1;
+
+document.getElementById('av1').style.backgroundImage = `url(${AVATAR})`;
+document.getElementById('av2').style.backgroundImage = `url(${AVATAR})`;
+
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// 着弾演出：揺れ・フラッシュ・破片
+function hit(el, big) {
+  if (reduce) return;
+  stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+  const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  const x = (r.left + r.width / 2 - s.left) / scale, y = (r.top + r.height / 2 - s.top) / scale;
+  const cols = ['#ffe14a', '#9a63e0', '#c9a4ff', '#ff5a6e', '#f4f0fa'];
+  const n = big ? 90 : 46;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (big ? 9 : 6) + Math.random() * (big ? 12 : 8);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 1, sz: 5 + Math.random() * 10, c: cols[i % cols.length], rot: Math.random() * 6, sq: Math.random() < .5 });
+  }
+  parts.push({ ring: 1, x, y, r: 20, life: 1 });
+}
+function loop() {
+  ctx.clearRect(0, 0, 1280, 720);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    if (p.ring) {
+      p.r += 22; p.life -= .05;
+      ctx.strokeStyle = `rgba(255,225,74,${p.life})`; ctx.lineWidth = 6 * p.life;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); continue;
+    }
+    p.x += p.vx; p.y += p.vy; p.vy += .45; p.vx *= .98; p.rot += .2; p.life -= .016;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    if (p.sq) ctx.fillRect(-p.sz / 2, -p.sz / 4, p.sz, p.sz / 2); else { ctx.beginPath(); ctx.arc(0, 0, p.sz / 2.4, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// 起動ログ（1枚目）
+const BOOT = [
+  ['[ <b>OK</b> ] Mounted /var/log/ふにふに', 0],
+  ['[ <b>OK</b> ] Started 布団からの脱出 (attempt 3)', 260],
+  ['[ <b>OK</b> ] Reached target ポンコツの森', 520],
+  ['[<u>WARN</u>] 難しい話を検知しました → 無視します', 780],
+  ['[ <b>OK</b> ] Loaded チョコ.service / 麩菓子.service', 1040],
+  ['[ <b>OK</b> ] Started 自己紹介.service', 1300],
+];
+function boot() {
+  const b = document.getElementById('boot'); b.innerHTML = '';
+  BOOT.forEach(([t, ms]) => later(() => { b.innerHTML += t + '\n'; }, reduce ? 0 : ms));
+  later(() => { b.style.opacity = .25; }, 2200);
+  b.style.opacity = 1;
+}
+
+// 考えすぎの吹き出し（4枚目）
+const THINK = ['もしかして…', 'いやでも…', '念のため…', 'ほんとに？', 'あれ消したっけ', 'もう一回確認', '大丈夫かな', '既読つけたっけ', 'やっぱりやめる？', '考えすぎ？'];
+function bubbles() {
+  const box = document.getElementById('bubs'); box.innerHTML = '';
+  THINK.forEach((t, i) => later(() => {
+    const e = document.createElement('div');
+    e.className = 'bub'; e.textContent = t;
+    e.style.left = (700 + Math.random() * 380) + 'px';
+    e.style.top = (60 + Math.random() * 560) + 'px';
+    e.style.rotate = (Math.random() * 16 - 8) + 'deg';
+    e.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    box.appendChild(e);
+  }, 1800 + i * (reduce ? 0 : 170)));
+}
+
+function fit() {
+  scale = Math.min(innerWidth / 1280, (innerHeight - 56) / 720);
+  stage.style.transform = `scale(${scale})`;
+}
+
+function go(i, push = true) {
+  cur = (i + N) % N;
+  timers.forEach(clearTimeout); timers = []; parts = [];
+  slides.forEach(s => s.classList.remove('on'));
+  void stage.offsetWidth;
+  const s = slides[cur]; s.classList.add('on');
+  s.querySelectorAll('[data-hit]').forEach(el => later(() => hit(el, el.dataset.big), parseFloat(el.dataset.hit) * 1000));
+  if (cur === 0) boot();
+  if (s.querySelector('#bubs')) bubbles();
+  if (auto) later(() => go(cur + 1), parseFloat(s.dataset.t) * 1000);
+  document.getElementById('pg').textContent = `${cur + 1} / ${N}`;
+  document.getElementById('bar').style.width = `${(cur + 1) / N * 100}%`;
+  if (push) history.replaceState(null, '', '#' + (cur + 1));
+}
+
+const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return isNaN(n) ? 0 : Math.min(N, Math.max(1, n)) - 1; };
+const setAuto = v => {
+  auto = v; const b = document.getElementById('auto');
+  b.setAttribute('aria-pressed', v); b.textContent = v ? '❚❚ 停止' : '▶ 自動再生';
+  go(cur, false);
+};
+
+addEventListener('resize', fit);
+addEventListener('hashchange', () => go(fromHash(), false));
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'r' || e.key === 'R') go(cur, false);
+});
+document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+document.getElementById('next').addEventListener('click', () => go(cur + 1));
+document.getElementById('auto').addEventListener('click', () => setAuto(!auto));
+document.getElementById('wrap').addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  go(cur + (e.clientX < innerWidth / 3 ? -1 : 1));
+});
+let sx = null;
+addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
+});
+
+fit();
+go(fromHash(), false);
+}
+</script>
+</body>
+</html>
