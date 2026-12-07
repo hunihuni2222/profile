@@ -56,22 +56,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 <style>
 #boot{position:absolute;left:80px;top:56px;font-size:21px;line-height:1.55;color:var(--sub);white-space:pre}
 #boot b{font-weight:400;color:var(--gr)}#boot u{text-decoration:none;color:var(--ye)}
-.t1{font-size:56px;color:var(--pu2);letter-spacing:.02em}
-.t2{font-size:190px;line-height:1;margin-top:8px;color:var(--ink);text-shadow:8px 8px 0 var(--pu)}
+.tc{position:absolute;left:80px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+.t1{font-size:52px;color:var(--pu2);letter-spacing:.02em}
+.t2{font-size:124px;line-height:1;margin-top:8px;color:var(--ink);text-shadow:7px 7px 0 var(--pu)}
 .t3{margin-top:26px}
-.fly{position:absolute;inset:0;background:url(img/fly.webp) center/cover}
-.fly::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,28,.5),rgba(20,16,28,.8))}
-@keyframes flyin{0%{opacity:0;transform:scale(1.3) translateY(60px)}100%{opacity:1;transform:none}}
-.t2,.t1,.t3{position:relative}
+.fly{position:absolute;right:44px;top:180px;width:570px;height:321px;background:url(img/fly.webp) center/cover;border:6px solid var(--ink);border-radius:20px;box-shadow:12px 12px 0 var(--pu)}
+@keyframes flyin{0%{opacity:0;transform:translate(420px,260px) rotate(18deg) scale(.5)}70%{opacity:1;transform:translate(-14px,-10px) rotate(-3deg) scale(1.04)}100%{opacity:1;transform:rotate(var(--rr,0deg))}}
 </style>
 <section class="s" data-t="7">
-  <div class="a fly" style="--an:flyin;--du:.9s;--d:2.4s" role="img" aria-label="双剣で飛ぶふにふに"></div>
   <div id="boot" class="m"></div>
-  <div class="ctr">
+  <div class="tc">
     <div class="a d t1" style="--d:2.3s">/var/log/</div>
     <div class="a d t2" style="--d:2.6s" data-hit="2.75">ふにふに</div>
-    <div class="a t3 sub" style="--d:3.3s;--an:rise">の 自己紹介を 出力します</div>
+    <div class="a t3 sub" style="--d:3.6s;--an:rise">の 自己紹介を 出力します</div>
   </div>
+  <div class="a fly" style="--an:flyin;--du:.8s;--d:3s;--rr:2deg" data-hit="3.6" role="img" aria-label="双剣で空を飛ぶふにふに"></div>
 </section>
 
 <!-- 2 プロフィール -->
@@ -102,32 +101,47 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 
 <!-- 3 ほとんど眠ってる -->
 <style>
-.zz{position:absolute;font-size:70px;color:var(--pu2);opacity:0}
+.zz{position:absolute;font-size:70px;color:var(--pu2);opacity:0;z-index:3}
 .on .zz{animation:zz 3s ease-in infinite;animation-delay:var(--d)}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(60px,-260px) scale(1.4) rotate(15deg)}}
-.slp{font-size:210px;line-height:1;color:var(--ink);text-shadow:8px 8px 0 var(--pu)}
-.gauge{width:760px;margin-top:40px;text-align:left}
-.gauge .lb{display:flex;justify-content:space-between;font:400 24px "DotGothic16",monospace;color:var(--sub);margin-bottom:10px}
-.gauge .bar{height:42px;border:4px solid var(--ink);border-radius:8px;padding:4px}
-.gauge i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pu) 0 26px,var(--pu2) 26px 30px);border-radius:3px}
-.on .gauge i{animation:fill 1.6s cubic-bezier(.3,.8,.3,1) 1.4s forwards}
-@keyframes fill{to{width:97%}}
+.gw{position:absolute;left:260px;top:290px;width:760px;opacity:0}
+.on .gw{animation:rise .4s both,gone .25s 3.4s forwards}
+.on .gw .bar{animation:jit .08s linear 2.6s 10}
+@keyframes gone{to{opacity:0;transform:scale(1.6);filter:blur(6px)}}
+@keyframes jit{0%{translate:-4px 2px}50%{translate:4px -2px}100%{translate:0 0}}
+.gw .lb{position:relative;display:flex;justify-content:space-between;font:400 26px "DotGothic16",monospace;color:var(--sub);margin-bottom:12px}
+.gw .lv1,.gw .lv2{position:absolute;right:0}
+.gw .lv1{color:var(--ye)}.gw .lv2{color:var(--re);opacity:0}
+.on .gw .lv1{animation:off .01s 2.6s forwards}.on .gw .lv2{animation:onn .01s 2.6s forwards}
+@keyframes off{to{opacity:0}}@keyframes onn{to{opacity:1}}
+.gw .bar{height:56px;border:5px solid var(--ink);border-radius:10px;padding:5px}
+.gw i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pu) 0 26px,var(--pu2) 26px 30px);border-radius:4px}
+.on .gw i{animation:fill 2s cubic-bezier(.5,0,.8,.4) .5s forwards,over .8s ease-in 2.5s forwards}
+@keyframes fill{to{width:100%}}
+@keyframes over{0%{width:100%}100%{width:128%;background:repeating-linear-gradient(90deg,var(--re) 0 26px,var(--ye) 26px 30px)}}
+.slt{position:absolute;left:80px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+.slp{font-size:140px;line-height:1;color:var(--ink);text-shadow:7px 7px 0 var(--pu)}
+.sbox{position:absolute;right:70px;top:130px;width:450px;height:450px;border:6px solid var(--ink);border-radius:20px;background:var(--bg2);box-shadow:12px 12px 0 var(--pu);overflow:hidden;display:grid;place-items:center}
+.sbox img{width:100%;height:100%;object-fit:cover;display:block}
+.sbox .ph{font-size:120px;color:var(--pu2)}
 </style>
-<section class="s" data-t="6">
-  <div class="ctr">
-    <div class="a sub" style="--an:rise;font-size:40px">基本、</div>
-    <div class="a d slp" style="--d:.4s" data-hit=".55">寝てます</div>
-    <div class="a gauge" style="--d:1.1s;--an:rise">
-      <div class="lb"><span>睡眠ゲージ</span><span style="color:var(--ye)">ほぼ満タン</span></div>
-      <div class="bar"><i></i></div>
-    </div>
-    <div class="a sub" style="--an:rise;--d:3s;margin-top:22px">起きてる時間のほうがレア</div>
+<section class="s" data-t="7.5">
+  <div class="gw" data-hit="3.4" data-big="1">
+    <div class="lb"><span>睡眠ゲージ</span><span class="lv1">ほぼ満タン</span><span class="lv2">限界突破!!</span></div>
+    <div class="bar"><i></i></div>
   </div>
-  <div class="a" style="--an:pop;--d:3.4s;--rr:8deg;position:absolute;left:1045px;top:470px;width:180px;height:180px;border-radius:50%;border:6px solid var(--pu2);background:url(img/wake.webp) center/cover" data-hit="3.6" role="img" aria-label="寝起きのふにふに"></div>
-  <div class="a m" style="--an:pop;--d:3.8s;position:absolute;left:1060px;top:662px;font-size:22px;color:var(--ye)">…起きた？</div>
-  <span class="zz d" style="left:960px;top:330px;--d:.8s">Z</span>
-  <span class="zz d" style="left:1010px;top:300px;--d:1.8s;font-size:50px">z</span>
-  <span class="zz d" style="left:930px;top:360px;--d:2.6s;font-size:40px">z</span>
+  <div class="slt">
+    <div class="a sub" style="--an:rise;--d:3.7s;font-size:40px">基本、</div>
+    <div class="a d slp" style="--d:3.85s" data-hit="4">寝てます</div>
+    <div class="a sub" style="--an:rise;--d:4.6s;margin-top:28px">起きてる時間のほうがレア</div>
+  </div>
+  <div class="a sbox" style="--an:pop;--du:.7s;--d:3.55s;--rr:2deg">
+    <div class="d ph">Zzz…</div>
+    <img src="img/sleep.webp" alt="寝ているふにふに" onerror="this.remove()" style="position:absolute;inset:0">
+  </div>
+  <span class="zz d" style="left:1120px;top:160px;--d:4.2s">Z</span>
+  <span class="zz d" style="left:1170px;top:130px;--d:5.1s;font-size:50px">z</span>
+  <span class="zz d" style="left:1090px;top:190px;--d:5.9s;font-size:40px">z</span>
 </section>
 
 <!-- 4 性格ログ → 考えすぎで溢れる -->
@@ -266,7 +280,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 <div id="bar"></div>
 <div id="hint">クリック / → で次へ</div>
 <div id="rot">横向きにすると大きく見られます<br>タップ・スワイプで次へ</div>
-<div id="ui"><button id="auto" aria-pressed="false">▶ 自動再生</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 7</span><button id="next" aria-label="次へ">›</button></div>
+<div id="ui"><button id="se" aria-pressed="true">SE ON</button><button id="auto" aria-pressed="false">▶ 自動再生</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 7</span><button id="next" aria-label="次へ">›</button></div>
 
 <script>
 {
@@ -282,8 +296,71 @@ document.getElementById('av1').style.backgroundImage = `url(${AVATAR})`;
 
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
+// 効果音（Web Audio で合成。音声ファイルなし）
+let AC = null, master = null, seOn = true;
+try { seOn = localStorage.getItem('se') !== 'off'; } catch (e) {}
+function ac() {
+  if (!seOn) return null;
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination);
+      master = AC.createGain(); master.gain.value = .55; master.connect(comp);
+    } catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(type, f0, f1, dur, vol, t0 = 0) {
+  const a = ac(); if (!a) return; const t = a.currentTime + t0;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+}
+let NB = null;
+function noise(dur, vol, ftype, f0, f1, t0 = 0) {
+  const a = ac(); if (!a) return; const t = a.currentTime + t0;
+  if (!NB) { NB = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = NB; f.type = ftype; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + .02);
+}
+const SE = {
+  hit(big) {
+    tone('sine', big ? 170 : 150, 38, big ? .7 : .38, big ? 1 : .8);
+    tone('square', big ? 90 : 120, 40, .12, .25);
+    noise(big ? .9 : .3, big ? .8 : .5, 'lowpass', big ? 3000 : 2400, 200);
+    if (big) { noise(1.6, .35, 'bandpass', 900, 60, .05); tone('triangle', 1400, 2800, .25, .12, .05); }
+  },
+  whoosh() { noise(.28, .28, 'bandpass', 400, 3500); },
+  tick() { tone('square', 1500 + Math.random() * 400, 1200, .03, .08); },
+  pop() { tone('sine', 500 + Math.random() * 300, 1400, .09, .3); },
+  riser(dur) { tone('sawtooth', 120, 1600, dur, .16); tone('square', 240, 3200, dur, .05); },
+  alarm() { for (let i = 0; i < 6; i++) tone('square', i % 2 ? 1100 : 1500, i % 2 ? 1100 : 1500, .09, .18, i * .12); },
+  drop() { tone('triangle', 2200, 300, .7, .2); },
+  kick(t0 = 0) { tone('sine', 150, 45, .3, .9, t0); },
+  hat(t0 = 0) { noise(.05, .25, 'highpass', 7000, 9000, t0); },
+  snare(t0 = 0) { noise(.18, .45, 'bandpass', 1800, 900, t0); tone('triangle', 220, 160, .1, .3, t0); },
+  fanfare() { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone('square', f, f, i === 4 ? .7 : .14, .16, i * .1); tone('triangle', f / 2, f / 2, i === 4 ? .7 : .14, .2, i * .1); }); },
+};
+function beat() {   // ラッパーのスライド：BPM120のビート
+  if (!seOn) return;
+  let k = 0;
+  const step = () => {
+    const b = k % 8;
+    if (b === 0 || b === 3 || b === 5) SE.kick();
+    if (b === 2 || b === 6) SE.snare();
+    SE.hat();
+    k++; later(step, 250);
+  };
+  later(step, 1200);
+}
+
 // 着弾演出：揺れ・フラッシュ・破片
 function hit(el, big) {
+  if (seOn) SE.hit(big);
   if (reduce) return;
   stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
   const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
@@ -326,7 +403,7 @@ const BOOT = [
 ];
 function boot() {
   const b = document.getElementById('boot'); b.innerHTML = '';
-  BOOT.forEach(([t, ms]) => later(() => { b.innerHTML += t + '\n'; }, reduce ? 0 : ms));
+  BOOT.forEach(([t, ms]) => later(() => { b.innerHTML += t + '\n'; if (seOn) SE.tick(); }, reduce ? 0 : ms));
   later(() => { b.style.opacity = 0; }, 2200);
   b.style.opacity = 1;
 }
@@ -343,6 +420,7 @@ function bubbles() {
     e.style.rotate = (Math.random() * 16 - 8) + 'deg';
     e.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: 'ease-out' });
     box.appendChild(e);
+    if (seOn) SE.pop();
   }, 1800 + i * (reduce ? 0 : 170)));
 }
 
@@ -360,6 +438,13 @@ function go(i, push = true) {
   s.querySelectorAll('[data-hit]').forEach(el => later(() => hit(el, el.dataset.big), parseFloat(el.dataset.hit) * 1000));
   if (cur === 0) boot();
   if (s.querySelector('#bubs')) bubbles();
+  if (seOn) {
+    if (cur !== 0) SE.whoosh();
+    if (s.querySelector('.rp')) beat();
+    if (s.querySelector('.gw')) { later(() => SE.riser(2), 500); later(() => SE.alarm(), 2600); }
+    if (s.querySelector('.fd')) { later(() => SE.drop(), 300); later(() => SE.drop(), 1500); }
+    if (s.querySelector('.fo')) later(() => SE.fanfare(), 2400);
+  }
   if (auto) later(() => go(cur + 1), parseFloat(s.dataset.t) * 1000);
   document.getElementById('pg').textContent = `${cur + 1} / ${N}`;
   document.getElementById('bar').style.width = `${(cur + 1) / N * 100}%`;
@@ -383,6 +468,13 @@ addEventListener('keydown', e => {
 document.getElementById('prev').addEventListener('click', () => go(cur - 1));
 document.getElementById('next').addEventListener('click', () => go(cur + 1));
 document.getElementById('auto').addEventListener('click', () => setAuto(!auto));
+const seBtn = document.getElementById('se');
+const paintSe = () => { seBtn.textContent = seOn ? 'SE ON' : 'SE OFF'; seBtn.setAttribute('aria-pressed', seOn); };
+paintSe();
+seBtn.addEventListener('click', () => { seOn = !seOn; try { localStorage.setItem('se', seOn ? 'on' : 'off'); } catch (e) {} paintSe(); if (seOn) { ac(); SE.pop(); } });
+// ブラウザは最初の操作まで音を出せないので、最初のタップで音を有効にする
+addEventListener('pointerdown', () => ac(), { once: true });
+addEventListener('keydown', () => ac(), { once: true });
 document.getElementById('wrap').addEventListener('click', e => {
   if (e.target.closest('a')) return;
   go(cur + (e.clientX < innerWidth / 3 ? -1 : 1));
