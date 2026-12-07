@@ -265,11 +265,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 
 #ui button[aria-pressed=true]{background:var(--pu);border-color:var(--pu)}
 #bar{position:fixed;left:0;bottom:0;height:4px;width:0;background:var(--ye);transition:width .4s;z-index:9}
 #hint{position:fixed;left:16px;bottom:20px;font:400 14px "DotGothic16",monospace;color:var(--sub);z-index:9}
-@media (max-width:760px){#hint{display:none}}
+#ui button,#pg{white-space:nowrap}
+@media (max-width:760px){#hint{display:none}#ui{top:8px;bottom:auto;gap:6px}#ui button{height:40px;padding:0 12px;font-size:14px}#prev,#next{display:none}}
+#fs{display:none}
 </style>
 <div id="bar"></div>
 <div id="hint">クリック / → で次へ</div>
-<div id="ui"><button id="se" aria-pressed="true">SE ON</button><button id="auto" aria-pressed="false">▶ 自動</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 8</span><button id="next" aria-label="次へ">›</button></div>
+<div id="ui"><button id="fitb" style="display:none">大きく</button><button id="fs" aria-label="全画面表示">全画面</button><button id="se" aria-pressed="true">SE ON</button><button id="auto" aria-pressed="false">▶ 自動</button><button id="prev" aria-label="前へ">‹</button><span id="pg">1 / 8</span><button id="next" aria-label="次へ">›</button></div>
 
 <script>
 {
@@ -413,9 +415,19 @@ function bubbles() {
   }, 1800 + i * (reduce ? 0 : 170)));
 }
 
+// Xアプリ内ブラウザでは下約3割が投稿パネルで隠れるので、上の7割に収める
+const refHost = (() => { try { return new URL(document.referrer).hostname; } catch (e) { return ''; } })();
+const inX = /Twitter|TwitterAndroid/i.test(navigator.userAgent) || refHost === 't.co' || refHost.endsWith('x.com') || refHost.endsWith('twitter.com');
+const qfit = new URLSearchParams(location.search).get('fit');
+let compact = qfit === 'x' ? true : qfit === 'full' ? false : inX;
+const X_AREA = 0.70;
 function fit() {
-  scale = Math.min(innerWidth / 720, (innerHeight - 64) / 1280);
+  const topUi = innerWidth <= 760;
+  const H = innerHeight * (compact ? X_AREA : 1);
+  const avail = H - 64;
+  scale = Math.min(innerWidth / 720, avail / 1280);
   stage.style.transform = `scale(${scale})`;
+  stage.style.top = (topUi ? 58 + avail / 2 : 6 + avail / 2) + 'px';
 }
 
 function go(i, push = true) {
@@ -457,6 +469,22 @@ addEventListener('keydown', e => {
 document.getElementById('prev').addEventListener('click', () => go(cur - 1));
 document.getElementById('next').addEventListener('click', () => go(cur + 1));
 document.getElementById('auto').addEventListener('click', () => setAuto(!auto));
+const fsBtn = document.getElementById('fs'), de = document.documentElement;
+const fsReq = de.requestFullscreen || de.webkitRequestFullscreen;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (fsReq && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) fsBtn.style.display = 'inline-block';
+fsBtn.addEventListener('click', () => {
+  try {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = fsReq.call(de); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsBtn.textContent = fsEl() ? '戻す' : '全画面'; fit(); }));
+const fitBtn = document.getElementById('fitb');
+if (inX || qfit) fitBtn.style.display = 'inline-block';
+const paintFit = () => { fitBtn.textContent = compact ? '大きく' : '小さく'; };
+paintFit();
+fitBtn.addEventListener('click', () => { compact = !compact; paintFit(); fit(); });
 const seBtn = document.getElementById('se');
 const paintSe = () => { seBtn.textContent = seOn ? 'SE ON' : 'SE OFF'; seBtn.setAttribute('aria-pressed', seOn); };
 paintSe();
