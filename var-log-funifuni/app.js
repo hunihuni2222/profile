@@ -5,10 +5,10 @@ const modal = $('dialog');
 const number = n => String(n).padStart(2, '0');
 const hashIndex = () => /^#[1-8]$/.test(location.hash) ? Number(location.hash.slice(1)) - 1 : 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let current = hashIndex(), auto = !reduceMotion.matches, sound = false, audio;
+let current = hashIndex(), auto = !reduceMotion.matches, sound = true, audio;
 let timer, progress, held = false, lastTick = 0, remaining = 0, rhythm;
 const stage = $('#stage');
-try { sound = localStorage.getItem('funifuni-sound') === 'on'; } catch {}
+try { sound = localStorage.getItem('funifuni-sound') !== 'off'; } catch {}
 
 function pressed(button, state, icon, label) {
   button.setAttribute('aria-pressed', String(state));
@@ -18,12 +18,23 @@ function pressed(button, state, icon, label) {
 function paintSound() {
   pressed($('#audio'), sound, sound ? 'loud' : 'sound', sound ? 'SE ON' : 'SE OFF');
 }
-// Short game sounds are only enabled by an explicit choice.
-function chime(notes = [523, 784]) {
+// Drop blocked sounds instead of queuing them until a visitor touches the page.
+function unlockSound() {
+  if (sound && audio && audio.state !== 'running') audio.resume().catch(() => {});
+}
+for (const type of ['pointerup','touchend','keydown','click']) {
+  document.addEventListener(type, unlockSound, {capture:true, passive:true});
+}
+async function chime(notes = [523, 784]) {
   if (!sound || document.hidden) return;
   try {
     audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    if (audio.state !== 'running') {
+      if (!navigator.userActivation?.isActive) return;
+      const requested = performance.now();
+      await audio.resume().catch(() => {});
+      if (!sound || document.hidden || audio?.state !== 'running' || performance.now()-requested > 350) return;
+    }
     notes.forEach((frequency, n) => {
       const t = audio.currentTime + .082 * n;
       const wave = audio.createOscillator(), gain = audio.createGain();
@@ -39,7 +50,11 @@ function chime(notes = [523, 784]) {
 }
 $('#audio').onclick = () => {
   sound = !sound;
-  chime([660,880,1047]);
+  if (sound) chime([660,880,1047]);
+  else if (audio) {
+    audio.close().catch(() => {});
+    audio = null;
+  }
   paintSound();
   try { localStorage.setItem('funifuni-sound',sound ? 'on' : 'off'); } catch {}
 };
@@ -97,7 +112,7 @@ showAuto();
 
 function go(index, initial = false) {
   const next = (index + slides.length) % slides.length;
-  if (!initial && current !== next) {
+  if (initial || current !== next) {
     const sounds = [[784,1047],[523,392,262],[523,659,784],[392,523,392,784],
       [784,740,784],[523,659,880],[659,784,988],[523,659,784,1047]];
     chime(sounds[next]);
