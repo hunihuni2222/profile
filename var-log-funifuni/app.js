@@ -18,48 +18,143 @@ function pressed(button, state, icon, label) {
 function paintSound() {
   pressed($('#audio'), sound, sound ? 'loud' : 'sound', sound ? 'SE ON' : 'SE OFF');
 }
-// The score follows the current shot, including skips and long presses.
-const score = new Audio('opening.m4a');
-const offsets = slides.map((_,i)=>slides.slice(0,i).reduce((n,s)=>n+Number(s.dataset.time),0));
-score.preload='auto';
-function syncScore() {
-  if (!auto || !sound || held || modal.open || document.hidden) {
-    score.pause();
-    return;
+// Trigger the short effects from the visual events, so a held frame also holds its cue.
+const cues = [
+  ['.sky .obi', 'enter', 'swoop'],
+  ['.hp', 'exhaust', 'drop'],
+  ['.gauge strong', 'pop', 'bubble'],
+  ['.banner dl div', 'enter', 'key'],
+  ['.rapper h2', 'hit', 'punch'],
+  ['.bubbles i:first-child', 'pop', 'blip'],
+  ['.bubbles i:nth-child(2)', 'pop', 'pip'],
+  ['.bubbles i:last-child', 'pop', 'bubble'],
+  ['.dusk h2', 'enter', 'paper'],
+  ['.stress .art', 'shake', 'snap'],
+  ['.night .link', 'enter', 'shine']
+];
+
+// Make each one-shot on demand. There is no continuous audio source.
+function samples(name, rate) {
+  const data = new Float32Array(Math.ceil(rate*.30));
+  let end = 0, seed = 8167;
+  const sin = Math.sin;
+  const noise = () => (seed = (Math.imul(seed,1664525)+1013904223)>>>0)/2147483648-1;
+  function layer(start, length, volume, wave) {
+    const at = Math.round(start*rate), size=Math.floor(length*rate);
+    for(let k=0;k<size;k++) {
+      const t=k/rate;
+      const fade=Math.min(1,t/.002,(length-t)/.008);
+      data[at+k]+=volume*fade*wave(t,t/length);
+    }
+    end=Math.max(end,at+size);
   }
-  const stamp = offsets[current]+Number(slides[current].dataset.time)-remaining/1000;
-  if (Math.abs(score.currentTime-stamp)>.1) score.currentTime=Math.max(0,stamp);
-  if (score.paused) score.play().catch(()=>{});
-}
-function unlockSound(event){
-  if (sound && score.paused && !event.target.closest?.('#audio')) syncScore();
-}
-for (const type of ['pointerup','touchend','keydown','click']) {
-  document.addEventListener(type, unlockSound, {capture:true,passive:true});
-}
-function chime(notes){
-  if (!sound || document.hidden) return;
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state!=='running') audio.resume().catch(()=>{});
-    notes.forEach((f,i)=>{
-      const t=audio.currentTime+i*.07, o=audio.createOscillator(), g=audio.createGain();
-      o.frequency.value=f;
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(.09,t+.008);
-      g.gain.exponentialRampToValueAtTime(.0001,t+.17);
-      o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.18);
+  function sweep(at,len,amp,from,to,decay=4){
+    let phase = 0;
+    layer(at,len,amp,(t,u)=>{
+      phase+=2*Math.PI/rate*(to+(from-to)*(1-u)**3);
+      return (sin(phase)+.13*sin(phase*2))*Math.exp(-decay*u);
     });
+  }
+  function rustle(at,len,amp,cutoff,attack=0){
+    let smooth=0, slow=0;
+    layer(at,len,amp,(t,u)=>{
+      smooth+=(noise()-smooth)*cutoff;
+      slow+=(smooth-slow)*.045;
+      return (smooth-slow)*(u<attack ? (u/attack)**2 : Math.exp(-5*(u-attack)));
+    });
+  }
+  switch(name){
+    case 'swoop':
+      rustle(0,.21,.42,.29,.46);
+      sweep(.084,.125,.27,235,86);
+      break;
+    case 'drop':
+      sweep(0,.24,.17,825,122,2.3);
+      sweep(.135,.116,.12,170,68);
+      break;
+    case 'blip': case 'pip': case 'bubble': {
+      const f={blip:730,pip:985,bubble:580}[name];
+      sweep(0,.112,.19,f*.32,f);
+      break;
+    }
+    case 'key':
+      rustle(0,.039,.16,.68);
+      sweep(0,.04,.08,1320,860);
+      sweep(.012,.045,.06,390,280);
+      break;
+    case 'punch':
+      sweep(0,.19,.32,220,62,5);
+      rustle(0,.074,.26,.42);
+      break;
+    case 'paper':
+      rustle(0,.16,.19,.64,.28);
+      rustle(.07,.14,.2,.32,.36);
+      rustle(.162,.07,.09,.7);
+      break;
+    case 'snap':
+      rustle(0,.06,.32,.75);
+      sweep(0,.058,.16,530,214);
+      for(const offset of [.027,.04,.071,.119])rustle(offset,.055,.17,.4+noise()*.27);
+      break;
+    case 'shine':
+      sweep(0,.27,.108,1280,1270,5);
+      sweep(.002,.112,.047,2875,2830);
+      sweep(.047,.24,.065,1905,1900,5);
+      break;
+  }
+  return data.subarray(0,end);
+}
+
+const clips = new Map();
+const playing = new Set();
+function stopEffects() {
+  for (const source of playing) source.stop();
+  playing.clear();
+}
+function enableEffects() {
+  if (!sound || document.hidden) return;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    audio ??= new Context();
+    if (audio.state !== 'running' && navigator.userActivation?.isActive)
+      audio.resume().catch(()=>{});
   } catch {}
 }
+function effect(name) {
+  if (!sound || held || modal.open || document.hidden) return;
+  enableEffects();
+  if (audio?.state !== 'running') return;
+  if (!clips.has(name)) {
+    const pcm=samples(name,audio.sampleRate);
+    const clip=audio.createBuffer(1,pcm.length,audio.sampleRate);
+    clip.getChannelData(0).set(pcm);
+    clips.set(name,clip);
+  }
+  const source=audio.createBufferSource();
+  source.buffer=clips.get(name);
+  source.connect(audio.destination);
+  playing.add(source);
+  source.onended=()=>playing.delete(source);
+  source.start();
+}
+for (const type of ['pointerup','touchend','keydown','click']) {
+  document.addEventListener(type,enableEffects,{capture:true,passive:true});
+}
+stage.addEventListener('animationstart', event=>{
+  if (event.target.closest('section') !== slides[current]) return;
+  const cue=cues.find(([selector,anim])=>anim===event.animationName && event.target.matches(selector));
+  if(cue) effect(cue[2]);
+});
 $('#audio').onclick = () => {
   sound=!sound;
-  if(sound && !auto) chime([587,880]);
+  if (sound) effect('blip');
+  else stopEffects();
   paintSound();
-  schedule();
-  try {localStorage.setItem('funifuni-sound',sound?'on':'off');} catch {}
+  try { localStorage.setItem('funifuni-sound',sound?'on':'off'); } catch {}
 };
 paintSound();
+enableEffects();
 // Freeze the same clock during a long press, a background tab or an open index.
 function schedule(reset = false) {
   const duration = Number(slides[current].dataset.time)*1000;
@@ -76,7 +171,7 @@ function schedule(reset = false) {
   }
   const blocked = document.hidden || modal.open || held;
   stage.classList.toggle('frozen', blocked);
-  syncScore();
+  if (blocked) stopEffects();
   if (blocked || !auto) {
     progress?.pause();
     return;
@@ -98,7 +193,7 @@ function showAuto() {
 $('#auto').onclick = () => {
   auto = !auto;
   showAuto();
-  chime(auto ? [523,784] : [784,523]);
+  effect('key');
   schedule();
 };
 reduceMotion.addEventListener('change',() => {
@@ -113,11 +208,8 @@ showAuto();
 
 function go(index, initial = false) {
   const next = (index + slides.length) % slides.length;
-  if (!auto && !initial && current !== next) {
-    const sounds = [[784,1047],[523,392,262],[523,659,784],[392,523,392,784],
-      [784,740,784],[523,659,880],[659,784,988],[523,659,784,1047]];
-    chime(sounds[next]);
-  }
+  stopEffects();
+  if (reduceMotion.matches && !initial) effect('key');
 
   if (next === current && !initial) {
     slides[next].hidden = true;
