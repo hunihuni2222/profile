@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#100e26">
-  <title>/var/log/ふにふに ｜ 自己紹介</title>
+  <title>/var/log/ふにふにの取扱説明書 ｜ 20秒の自己紹介</title>
   <meta name="description" content="ポンコツの森から日々の異常をポストする、ふにふにの自己紹介。性格やすきなことを8枚のログでどうぞ。">
   <link rel="icon" type="image/webp" href="img/avatar.webp">
-  <link rel="preload" href="img/banner.webp" as="image">
+  <link rel="preload" href="img/sky.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="motion.css">
   <script src="app.js" defer></script>
@@ -35,113 +35,104 @@
 </svg>
 <div id="site">
  <header>
-  <a class="brand" href="#1" aria-label="ふにふにのトップへ"><svg aria-hidden="true"><use href="#cat"/></svg><span>/var/log/<b>ふにふに</b></span></a>
+  <a class="brand" href="https://x.com/funi_funi2222" target="_blank" rel="noopener noreferrer"><img src="img/avatar.webp" alt="">@funi_funi2222<svg><use href="#external"/></svg></a>
   <div class="controls">
    <button id="fit" hidden>大きく</button>
-   <button id="audio" type="button" aria-pressed="true" aria-label="効果音" title="効果音"><svg><use href="#loud"/></svg><span>SE ON</span></button>
+   <button id="audio" type="button" aria-pressed="true" aria-label="サウンド" title="サウンド"><svg><use href="#loud"/></svg><span>SE ON</span></button>
    <button id="auto" type="button" aria-pressed="false" aria-label="自動再生" title="自動再生"><svg><use href="#play"/></svg><span>自動再生</span></button>
    <button id="fullscreen" aria-label="全画面表示" title="全画面表示" hidden><svg><use href="#expand"/></svg></button>
   </div>
  </header>
  <main id="stage" aria-label="ふにふにの自己紹介" aria-roledescription="スライドショー">
-  <div class="night" aria-hidden="true"></div>
-  <section class="cover" data-name="はじめまして" data-image="banner" data-time="2.6">
-   <div class="scene"><img src="img/banner.webp" alt="夜の研究室で、白い猫を頭にのせたふにふに" fetchpriority="high"></div>
-   <div class="hp" aria-hidden="true">
+
+  <section class="sky" data-name="ふにふにの取扱説明書" data-image="sky" data-time="2.6">
+   <div class="art"><img src="img/sky.webp" alt="青空の下、猫を頭に乗せて振り向くふにふに" fetchpriority="high"></div>
+      <div class="hp" aria-hidden="true">
     <svg viewBox="0 0 13 11"><path stroke="none" fill="#ff6fa7" d="M1 1h1V0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/><path d="M2 2h2v1H3v1H2z" fill="white" stroke="none"/></svg>
     HP <div class="fuel"><i></i></div>
     <span class="points"><b>100<br>90<br>80<br>70<br>60<br>50<br>40<br>30<br>20<br>10<br>0</b></span>
    </div>
+
    <div class="copy">
-    <div class="cmd">whoami</div>
-    <h1 aria-label="ふにふに"><span>ふ</span><span>に</span><span>ふ</span><span>に</span><svg aria-hidden="true"><use href="#spark"/></svg><svg aria-hidden="true"><use href="#spark"/></svg></h1>
-    <a class="handle" href="https://x.com/funi_funi2222" target="_blank" rel="noopener noreferrer" aria-label="ふにふにのXを開く（新しいタブ）"><img src="img/avatar.webp" alt="">@funi_funi2222<svg><use href="#external"/></svg></a>
-    <p><span class="intro">ポンコツの森から、日々の異常をポスト。<br></span><span class="awake">今日は、起きてます。</span></p>
-    <button class="primary" id="start">自己紹介をみる<svg><use href="#forward"/></svg></button>
-   </div>
+<div class="logo">
+ <div class="catch">20秒でわかる！</div>
+ <h1 aria-label="ふにふにの取扱説明書"><span>ふ</span><span>に</span><span>ふ</span><span>に</span></h1>
+ <div class="obi">取扱説明書</div>
+ <svg class="swoosh" viewBox="0 0 440 60" aria-hidden="true"><path d="M5 49Q172 -7 412 21 Q224 17 42 58L58 49Z"/></svg>
+ <svg class="glint"><use href="#spark"/></svg>
+</div>
+<button class="speak" id="start"><span class="awake">今日は、起きてます。</span><svg><use href="#forward"/></svg></button></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="睡眠事情" data-image="sleep" data-time="2.2" hidden>
-   <div class="copy">
-    <div class="cmd">cat sleep.log</div>
-    <h2>基本、<br><em>寝てます。</em></h2>
-    <p>起きてる時間のほうがレア。</p>
-    <div class="gauge"><div>睡眠ゲージ <strong>120%　限界突破！</strong></div><div class="track"><i></i></div></div>
-   </div>
-   <figure><img src="img/sleep.webp" alt="指を立てたまま眠っているふにふに"><span class="snore" aria-hidden="true">Z</span><span class="snore" aria-hidden="true">z</span><span class="snore" aria-hidden="true">z</span></figure>
+
+  <section class="sleep" data-name="睡眠事情" data-image="sleep" data-time="2.2" hidden>
+   <div class="art"><img src="img/sleep.webp" alt="指を立てたまま眠っているふにふに" ></div>
+   
+   <div class="copy"><h2><small>基本、</small>寝てます<em>。</em></h2>
+<p>起きてる時間のほうがレア。</p><div class="gauge"><b>睡眠ゲージ</b><div class="track"><i></i></div><strong>120%</strong></div></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="プロフィール" data-image="avatar" data-time="2.8" hidden>
-   <div class="copy">
-    <div class="cmd">cat profile.log</div>
-    <h2>プロフィール</h2>
-    <dl class="facts">
-     <div><dt>LOCATION</dt><dd>ポンコツの森</dd></div>
-     <div><dt>JOB</dt><dd>簡単な文字入力作業</dd></div>
-     <div><dt>OUTPUT</dt><dd>日々の異常（ポスト）</dd></div>
-    </dl>
-   </div>
-   <figure><img src="img/avatar.webp" alt="紫の髪と眼鏡、0と1のヘアピンが目印のふにふに"></figure>
+
+  <section class="banner" data-name="プロフィール" data-image="banner" data-time="2.8" hidden>
+   <div class="art"><img src="img/banner.webp" alt="研究室のデスクでひと休み" ></div>
+   
+   <div class="copy"><h2>プロフィール</h2>
+<dl><div><dt>住所</dt><dd>ポンコツの森</dd></div>
+<div><dt>仕事</dt><dd>簡単な文字入力作業</dd></div>
+<div><dt>発信</dt><dd>日々の異常（ポスト）</dd></div></dl></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="性格ログ その1" data-image="rapper" data-time="2.2" hidden>
-   <div class="copy">
-    <div class="cmd">tail personality.log</div>
-    <h2>省エネで<br>生きてる。</h2>
-    <p>でも、<span class="stress-word">好奇心</span>は強い。</p>
-    <div class="eq" aria-hidden="true"></div>
-   </div>
-   <figure><img src="img/rapper.webp" alt="サングラスでマイクを握るふにふに"><span class="sticker">YO!</span></figure>
+
+  <section class="rapper" data-name="性格｜省エネ" data-image="rapper" data-time="2.2" hidden>
+   <div class="art"><img src="img/rapper.webp" alt="ステージでマイクを握るふにふに" ></div>
+   
+   <div class="copy"><h2><em>省エネ</em>で<br>生きてる。</h2><p>でも、好奇心は強い。</p><div class="eq" aria-hidden="true"></div></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="性格ログ その2" data-image="panic" data-time="2.5" hidden>
-   <div class="copy">
-    <div class="cmd">tail -f personality.log</div>
-    <h2>慎重派。<br>想像力は豊か。</h2>
-    <p>ただし、たまに<span class="stress-word">暴走</span>します。</p>
-   </div>
-   <figure><img src="img/panic.webp" alt="スマホを見て焦るふにふに"><span class="thought">あれ消したっけ…</span><span class="thought">もう一回確認！</span><span class="thought extra">ほんとに？</span></figure>
+
+  <section class="panic" data-name="性格｜慎重派" data-image="panic" data-time="2.5" hidden>
+   <div class="art"><img src="img/panic.webp" alt="スマホを見て焦るふにふに" ></div>
+   <div class="bubbles"><i>あれ消したっけ…</i><i>ほんとに？</i><i>もう一回確認！</i></div>
+   <div class="copy"><h2>慎重派。<br>想像力は<em>豊か。</em></h2><p>ただし、たまに暴走します。</p></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="すきなこと" data-image="fly" data-time="2.7" hidden>
-   <div class="copy">
-    <div class="cmd">ls favorites/</div>
-    <h2>すきなこと</h2>
-    <dl class="likes">
-     <div><dt>散歩</dt><dd>てくてく。</dd></div>
-     <div><dt>インターネット</dt><dd>無限に見ていられる。</dd></div>
-     <div><dt>読書</dt><dd>ページをめくる。</dd></div>
-    </dl>
-   </div>
-   <figure><img src="img/fly.webp" alt="空を飛ぶふにふに"></figure>
+
+  <section class="dusk" data-name="すきなこと" data-image="dusk" data-time="2.7" hidden>
+   <div class="art"><img src="img/dusk.webp" alt="夕焼けの川辺で本を読むふにふに" ></div>
+   
+   <div class="copy"><h2>すきなこと</h2><p><span>散歩。</span><span>読書。</span><span>インターネット。</span></p></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="好きな食べもの" data-image="stress" data-time="2" hidden>
-   <div class="copy">
-    <div class="cmd">cat snacks.log</div>
-    <h2>チョコと<br><em>麩菓子。</em></h2>
-    <p>ストレスには<span class="stress-word">甘いもの</span>。</p>
-   </div>
-   <figure><img src="img/stress.webp" alt="「ストレスがいけない!!!」と買い物かごにお菓子を入れるふにふに"></figure>
+
+  <section class="stress" data-name="好きな食べもの" data-image="stress" data-time="2" hidden>
+   <div class="art"><img src="img/stress.webp" alt="買い物かごにお菓子を入れるふにふに" ></div>
+   
+   <div class="copy"><h2>チョコと<br><em>麩菓子。</em></h2><p>ストレスには甘いもの。</p></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <section data-name="フォローしてね" data-image="follow" data-time="3" hidden>
-   <div class="copy">
-    <div class="cmd">open x.com/funi_funi2222</div>
-    <h2>フォロー<br>してね。</h2>
-    <p>難しい話はわかんないので<br>しないでください。</p>
-    <a class="primary" href="https://x.com/funi_funi2222" target="_blank" rel="noopener noreferrer"><svg><use href="#x"/></svg>@funi_funi2222<svg><use href="#external"/></svg></a>
-   </div>
-   <figure><img src="img/follow.webp" alt="ピースサインのふにふに"></figure>
+
+  <section class="night" data-name="フォローしてね" data-image="night" data-time="3" hidden>
+   <div class="art"><img src="img/night.webp" alt="夜景を背にピースするふにふに" ></div>
+   
+   <div class="copy"><h2>フォロー<br><em>してね。</em></h2>
+<p>難しい話はわかんないので<br>しないでください。</p>
+<a href="https://x.com/funi_funi2222" class="link" target="_blank" rel="noopener noreferrer"><svg><use href="#x"/></svg>@funi_funi2222<svg><use href="#external"/></svg></a></div>
+   <div class="cut" aria-hidden="true"></div>
   </section>
-  <div class="stars" aria-hidden="true"></div>
  </main>
  <footer>
-  <button id="index" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>ログ一覧</button>
-  <nav aria-label="ログを移動">
-    <button id="prev" aria-label="前のログ"><svg><use href="#arrow"/></svg></button>
+  <button id="index" aria-label="シーン一覧" aria-haspopup="dialog"><svg><use href="#tiles"/></svg>シーン一覧</button>
+  <nav aria-label="シーンを移動">
+    <button id="prev" aria-label="前のシーン"><svg><use href="#arrow"/></svg></button>
     <div id="thumbs"></div>
-    <button id="next" aria-label="次のログ"><svg><use href="#arrow"/></svg></button>
+    <button id="next" aria-label="次のシーン"><svg><use href="#arrow"/></svg></button>
   </nav>
   <div class="counter" aria-hidden="true"><b id="number">01</b><span>/</span>08</div>
   <div id="timer" aria-hidden="true"></div>
  </footer>
 </div>
 <dialog aria-labelledby="listTitle">
- <div class="dialogTop"><h2 id="listTitle"><svg><use href="#tiles"/></svg>ログ一覧</h2><button id="close" aria-label="閉じる"><svg><use href="#cross"/></svg></button></div>
+ <div class="dialogTop"><h2 id="listTitle"><svg><use href="#tiles"/></svg>シーン一覧</h2><button id="close" aria-label="閉じる"><svg><use href="#cross"/></svg></button></div>
  <div id="list"></div>
 </dialog>
 <div class="reader" role="status" id="status"></div>

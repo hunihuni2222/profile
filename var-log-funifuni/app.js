@@ -6,7 +6,7 @@ const number = n => String(n).padStart(2, '0');
 const hashIndex = () => /^#[1-8]$/.test(location.hash) ? Number(location.hash.slice(1)) - 1 : 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = hashIndex(), auto = !reduceMotion.matches, sound = true, audio;
-let timer, progress, held = false, lastTick = 0, remaining = 0, rhythm;
+let timer, progress, held = false, lastTick = 0, remaining = 0;
 const stage = $('#stage');
 try { sound = localStorage.getItem('funifuni-sound') !== 'off'; } catch {}
 
@@ -18,48 +18,48 @@ function pressed(button, state, icon, label) {
 function paintSound() {
   pressed($('#audio'), sound, sound ? 'loud' : 'sound', sound ? 'SE ON' : 'SE OFF');
 }
-// Drop blocked sounds instead of queuing them until a visitor touches the page.
-function unlockSound() {
-  if (sound && audio && audio.state !== 'running') audio.resume().catch(() => {});
+// The score follows the current shot, including skips and long presses.
+const score = new Audio('opening.m4a');
+const offsets = slides.map((_,i)=>slides.slice(0,i).reduce((n,s)=>n+Number(s.dataset.time),0));
+score.preload='auto';
+function syncScore() {
+  if (!auto || !sound || held || modal.open || document.hidden) {
+    score.pause();
+    return;
+  }
+  const stamp = offsets[current]+Number(slides[current].dataset.time)-remaining/1000;
+  if (Math.abs(score.currentTime-stamp)>.1) score.currentTime=Math.max(0,stamp);
+  if (score.paused) score.play().catch(()=>{});
+}
+function unlockSound(event){
+  if (sound && score.paused && !event.target.closest?.('#audio')) syncScore();
 }
 for (const type of ['pointerup','touchend','keydown','click']) {
-  document.addEventListener(type, unlockSound, {capture:true, passive:true});
+  document.addEventListener(type, unlockSound, {capture:true,passive:true});
 }
-async function chime(notes = [523, 784]) {
+function chime(notes){
   if (!sound || document.hidden) return;
   try {
     audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state !== 'running') {
-      if (!navigator.userActivation?.isActive) return;
-      const requested = performance.now();
-      await audio.resume().catch(() => {});
-      if (!sound || document.hidden || audio?.state !== 'running' || performance.now()-requested > 350) return;
-    }
-    notes.forEach((frequency, n) => {
-      const t = audio.currentTime + .082 * n;
-      const wave = audio.createOscillator(), gain = audio.createGain();
-      wave.type = 'triangle';
-      wave.frequency.value = frequency;
-      gain.gain.setValueAtTime(0,t);
-      gain.gain.linearRampToValueAtTime(.12,t+.012);
-      gain.gain.exponentialRampToValueAtTime(.0001,t+.21);
-      wave.connect(gain).connect(audio.destination);
-      wave.start(t); wave.stop(t+.22);
+    if (audio.state!=='running') audio.resume().catch(()=>{});
+    notes.forEach((f,i)=>{
+      const t=audio.currentTime+i*.07, o=audio.createOscillator(), g=audio.createGain();
+      o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.09,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+      o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.18);
     });
-  } catch { sound = false; paintSound(); }
+  } catch {}
 }
 $('#audio').onclick = () => {
-  sound = !sound;
-  if (sound) chime([660,880,1047]);
-  else if (audio) {
-    audio.close().catch(() => {});
-    audio = null;
-  }
+  sound=!sound;
+  if(sound && !auto) chime([587,880]);
   paintSound();
-  try { localStorage.setItem('funifuni-sound',sound ? 'on' : 'off'); } catch {}
+  schedule();
+  try {localStorage.setItem('funifuni-sound',sound?'on':'off');} catch {}
 };
 paintSound();
-
 // Freeze the same clock during a long press, a background tab or an open index.
 function schedule(reset = false) {
   const duration = Number(slides[current].dataset.time)*1000;
@@ -76,6 +76,7 @@ function schedule(reset = false) {
   }
   const blocked = document.hidden || modal.open || held;
   stage.classList.toggle('frozen', blocked);
+  syncScore();
   if (blocked || !auto) {
     progress?.pause();
     return;
@@ -112,28 +113,18 @@ showAuto();
 
 function go(index, initial = false) {
   const next = (index + slides.length) % slides.length;
-  if (initial || current !== next) {
+  if (!auto && !initial && current !== next) {
     const sounds = [[784,1047],[523,392,262],[523,659,784],[392,523,392,784],
       [784,740,784],[523,659,880],[659,784,988],[523,659,784,1047]];
     chime(sounds[next]);
   }
-  clearInterval(rhythm);
+
   if (next === current && !initial) {
     slides[next].hidden = true;
     void stage.offsetWidth;
   }
   current = next;
   stage.dataset.scene = slides[current].dataset.image;
-  if (stage.dataset.scene === 'rapper') {
-    let beat = 0;
-    rhythm = setInterval(() => {
-      if (beat >= 6) return clearInterval(rhythm);
-      if (!document.hidden && !held && !modal.open) {
-        chime([beat%2 ? 196 : 98]);
-        beat++;
-      }
-    }, 460);
-  }
   slides.forEach((slide,i) => {
     slide.hidden = i !== current;
     for (const group of [$('#thumbs'),$('#list')])
@@ -175,7 +166,7 @@ modal.onclick = e => {
   const b = modal.getBoundingClientRect();
   if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) modal.close();
 };
-$('.brand').onclick = e => { e.preventDefault(); go(0); };
+
 $('#prev').onclick = () => go(current-1);
 $('#next').onclick = $('#start').onclick = () => go(current+1);
 window.addEventListener('hashchange', () => go(hashIndex()));
@@ -245,14 +236,6 @@ $('#fit').hidden = !(fromX || fit);
 $('#fit').onclick = () => { compact = !compact; paintFit(); };
 paintFit();
 
-for (let i=0;i<40;i++) {
-  const star = document.createElement('i');
-  const x = (i*37+3)%100, y = (i*61+12)%100;
-  if (i%7===0) star.classList.add("shine");
-  if (x>7 && x<43 && y>8 && y<92) continue;
-  star.style.cssText = 'left:'+x+'%;top:'+y+'%;--s:'+(i%7 ? 2+i%2 : 12)+'px;--t:-'+(i%9)*.5+'s';
-  $('.stars').append(star);
-}
 for (let i=0;i<20;i++) {
   const bar = document.createElement('i');
   bar.style.animationDelay = -i*.17+'s';
@@ -279,12 +262,13 @@ function burst(parent, type, count, delay) {
 }
 burst($('h1'),'opening',26,290);
 burst($('.track'),'charge',21,1030);
-burst($('[data-image=follow] figure'),'hearts',26,340);
-for (const scene of ['rapper','stress','panic','fly','avatar','sleep','follow']) {
-  const section = $('[data-image="'+scene+'"]');
-  const back = document.createElement('div');
-  back.className = 'aura';
-  back.setAttribute('aria-hidden','true');
-  section.prepend(back);
+burst($('.night h2'),'hearts',18,320);
+
+for (const layer of document.querySelectorAll('.sky .art,.night .art,.dusk .art')) {
+  for(let i=0;i<14;i++) {
+    const fleck=document.createElement('i');
+    fleck.style.cssText='left:'+((i*29+3)%100)+'%;top:'+((i*43+2)%100)+'%;animation-delay:-'+i*.35+'s';
+    layer.append(fleck);
+  }
 }
 go(current,true);
